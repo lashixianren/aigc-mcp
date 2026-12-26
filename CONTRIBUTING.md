@@ -32,7 +32,7 @@ Describe the change, the client or gateway versions involved, and the verificati
 
 1. Update the version in `package.json`, the lockfile, the Codex and Claude Code plugin manifests, and `scripts/desktop-manifest.json`. Use `npm version <version> --no-git-tag-version` to keep the package and lockfile in sync.
 2. Update [CHANGELOG.md](CHANGELOG.md), run `npm run verify`, and merge the changes.
-3. Tag the merged commit as `v<version>` and push the tag. The release workflow checks the tag and publishes the MCPB, marketplace ZIP, and SHA-256 checksums.
-4. Download the published assets and confirm that the plugin installs from the extracted marketplace and that Claude Desktop recognizes the MCPB.
+3. Tag the merged commit as `v<version>` and push the tag. The release workflow checks the tag and publishes the MCPB, marketplace ZIP, and SHA-256 checksums, then updates the `marketplace` branch.
+4. Confirm that Codex and Claude Code can install from the remote marketplace and that Claude Desktop recognizes the published MCPB.
 
 When setting up the GitHub repository, enable private vulnerability reporting and require the CI checks on the default branch. Source checkouts build the installers locally. Published ZIP files include the generated server, source license, and third-party notices.

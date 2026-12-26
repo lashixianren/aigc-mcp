@@ -78,7 +78,9 @@ async function request(config, route, { method = "GET", payload, multipart, sign
     const details = await readJson(response).catch(() => null);
     const message = details?.error?.message ?? details?.message;
     const hint = typeof message === "string" ? `：${redact(message, config.apiKey)}` : "";
-    throw new Error(`中转站 ${method} ${route} 返回 HTTP ${response.status}${hint}`);
+    throw Object.assign(new Error(`中转站 ${method} ${route} 返回 HTTP ${response.status}${hint}`), {
+      statusCode: response.status,
+    });
   }
   return response;
 }

@@ -8,61 +8,22 @@ AIGC Media 是一个本地 MCP 服务，可以让 Codex、Claude 和 Google Anti
 - 查看每条连接可用的模型，并选择默认连接。
 - 同一台电脑上的多个客户端可以共用一份本地配置。
 
-## 安装
+## 快速开始
 
-可以使用发布包，也可以[从源码构建](#从源码构建)。市场 ZIP 已包含服务端程序，安装时无需运行 `npm install`。使用市场插件或直接配置 MCP 时，请安装 Node.js 22 或以上版本。Claude Desktop 使用其扩展运行时。
-
-| 客户端 | 从发布包安装 |
+| 客户端 | 安装方法 |
 | --- | --- |
-| **Codex** | 解压 `aigc-media-marketplace.zip`。在 **Plugins** 中添加解压后的文件夹作为本地市场，然后安装 **aigc-media**。 |
-| **Claude Desktop** | 打开 `aigc-media.mcpb`，确认安装桌面扩展。 |
-| **Claude Code** | 解压市场 ZIP，再用下面的命令添加解压目录并安装 **aigc-media**。 |
-| **Google Antigravity** | 解压市场 ZIP，按下方示例把其中的服务添加到 MCP 设置。 |
+| **Codex** | 打开 **Plugins → 添加插件市场**，输入 `lashixianren/aigc-mcp@marketplace`。安装 **AIGC Media**，如果看到 **设置**，直接点击。 |
+| **Claude Code** | 在 Claude Code 对话中运行 `/plugin install aigc-media --marketplace lashixianren/aigc-mcp#marketplace`。 |
+| **Claude Desktop** | 打开 [aigc-media.mcpb](https://github.com/lashixianren/aigc-mcp/releases/latest/download/aigc-media.mcpb)，确认安装扩展。可以直接在扩展设置填地址和 Key，也可以留空，使用下面的公共配置。 |
+| **Google Antigravity** | 下载并解压[市场 ZIP](https://github.com/lashixianren/aigc-mcp/releases/latest/download/aigc-media-marketplace.zip)，然后[添加内置的 MCP 服务](#google-antigravity)。 |
 
-市场目录应包含 `.agents`、`.claude-plugin` 和 `plugins`。安装或更新后请开启新对话。安装包和 SHA-256 校验文件可从 [GitHub Releases](../../releases) 下载。
+市场已包含服务端程序。Codex、Claude Code 和直连 MCP 的客户端需要能找到 Node.js 22 或以上版本。Claude Desktop 使用扩展运行时。如果之前添加过同名的本地市场，先移除原来的市场条目，再添加远程市场。
 
-### Codex 和 Claude Code 命令行
+### 连接中转站
 
-在解压后的市场目录或已经构建的源码目录中运行对应客户端的命令。
-
-```bash
-# Codex
-codex plugin marketplace add "$PWD"
-codex plugin add aigc-media@aigc-mcp
-
-# Claude Code
-claude plugin marketplace add "$PWD"
-claude plugin install aigc-media@aigc-mcp
-```
-
-如果桌面客户端找不到 Node.js，可以用 Node 的绝对路径直接注册 MCP。市场插件和直连 MCP 二选一即可。
-
-```bash
-codex mcp add aigc-media -- "/absolute/path/to/node" "/absolute/path/to/plugins/aigc-media/server.cjs"
-```
-
-### Google Antigravity
-
-打开 **MCP Store → Manage MCP Servers → View raw config**。把下面的条目合并到已有的 `mcpServers` 对象里，再刷新服务。把两个路径都换成你电脑上的绝对路径。
-
-```json
-{
-  "mcpServers": {
-    "aigc-media": {
-      "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/plugins/aigc-media/server.cjs"]
-    }
-  }
-}
-```
-
-如果是从源码构建，运行 `npm --silent run client-config` 可以生成已填好路径的条目。
-
-## 连接中转站
-
-1. 在新的 Agent 对话里说 **“打开 AIGC Media 设置”**。
-2. 打开本机链接，选择 **添加连接**。填写名称、**API Base URL** 和 **API Key**，然后点 **保存连接**。
-3. 选中连接，点 **查看模型**，验证访问是否正常。
+1. 如果安装后没有打开设置引导，在新的 Agent 对话里说 **“打开 AIGC Media 设置”**。
+2. 打开本机链接，填写 **API Base URL** 和 **API Key**，点 **保存并验证**。页面会检查凭据并显示可用模型。第一条连接可以使用默认名称。
+3. 回到对话，让 Agent 生成图片或列出模型。
 
 如果模型列表接口是 `https://relay.example/v1/models`，Base URL 填 `https://relay.example/v1`。设置链接 30 分钟后过期，使用期间请保持 Agent 会话打开。
 
@@ -118,6 +79,40 @@ codex mcp add aigc-media -- "/absolute/path/to/node" "/absolute/path/to/plugins/
 
 `routes.models` 和 `routes.images` 也可以覆盖。若中转站直接返回下载地址，可以用 `videoContent: null`。生成工具通过 `options` 接收供应商的额外字段。如果供应商使用不同的鉴权或响应格式，可能需要扩展[中转站适配层](src/relay.js)。
 
+## 其他安装方式
+
+### Google Antigravity
+
+打开 **MCP Store → Manage MCP Servers → View raw config**。把下面的条目合并到已有的 `mcpServers` 对象，再刷新服务。两个路径都需要换成你电脑上的绝对路径，服务脚本位于解压后的市场 ZIP 中。
+
+```json
+{
+  "mcpServers": {
+    "aigc-media": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/plugins/aigc-media/server.cjs"]
+    }
+  }
+}
+```
+
+### Codex 和 Claude Code 命令行
+
+```bash
+codex plugin marketplace add lashixianren/aigc-mcp@marketplace
+codex plugin add aigc-media@aigc-mcp
+
+claude plugin install aigc-media --marketplace 'lashixianren/aigc-mcp#marketplace'
+```
+
+离线或本地安装时，可以解压[市场 ZIP](https://github.com/lashixianren/aigc-mcp/releases/latest/download/aigc-media-marketplace.zip)，把解压目录添加为市场。目录应包含 `.agents`、`.claude-plugin` 和 `plugins`。
+
+如果 Codex 桌面端找不到 `node`，可以使用 Node 的绝对路径直接注册 MCP。每个客户端选择一种安装方式即可。
+
+```bash
+codex mcp add aigc-media -- "/absolute/path/to/node" "/absolute/path/to/plugins/aigc-media/server.cjs"
+```
+
 ## 从源码构建
 
 安装 Node.js 22 或以上版本，在项目目录运行：
@@ -127,7 +122,7 @@ npm ci
 npm run verify
 ```
 
-该命令会运行集成测试、构建独立服务端和两种安装包，并检查安装包内容。产物位于 `dist/`。只构建时可运行 `npm run build`。
+该命令会运行集成测试、构建独立服务端和两种安装包，并检查安装包内容。产物位于 `dist/`。只构建时可运行 `npm run build`。`npm --silent run client-config` 可以输出填好本机路径的 MCP 配置。
 
 如需从终端配置默认连接，运行 `npm run configure -- https://your-relay.example/v1`。输入 Key 时终端不会回显。
 

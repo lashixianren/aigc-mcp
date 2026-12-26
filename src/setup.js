@@ -6,7 +6,7 @@ import { dashboard, page, profileLink } from "./setup-page.js";
 
 const lifetimeMs = 30 * 60 * 1000;
 const maxFormBytes = 24 * 1024;
-const notices = { saved: "连接已保存。", active: "已设为默认连接。", removed: "连接已删除。" };
+const notices = { verified: "连接已保存并通过验证。", active: "已设为默认连接。", removed: "连接已删除。" };
 let activeSetup;
 
 async function readForm(request) {
@@ -20,11 +20,24 @@ async function readForm(request) {
   return new URLSearchParams(Buffer.concat(chunks).toString("utf8"));
 }
 
+async function verifyModels(config) {
+  try {
+    return await listModels({ ...config, timeoutMs: Math.min(config.timeoutMs, 12000) }, { modality: "all" });
+  } catch (error) {
+    if ([401, 403].includes(error.statusCode)) throw new Error("中转站拒绝访问模型列表。请检查 API Key 和模型权限。");
+    if (error.statusCode === 404) throw new Error("找不到模型列表接口。请检查 API Base URL 是否包含正确的版本路径，例如 /v1。");
+    if (error.statusCode === 429) throw new Error("中转站限制了请求频率或额度，请稍后重试。");
+    throw error;
+  }
+}
+
 async function startSetupPage() {
   // The random path gives the local browser session access without exposing the dashboard on a fixed URL.
   const path = `/setup/${randomBytes(24).toString("base64url")}`;
   let host;
   let closed = false;
+  // Keep model results for this browser session so the save redirect doesn't repeat verification.
+  const modelCache = new Map();
   const server = createServer({ headersTimeout: 10000, requestTimeout: 15000, keepAliveTimeout: 1000 }, (request, response) => {
     handle(request, response).catch(() => {
       if (!response.headersSent) page(response, 500, "<h1>暂时无法打开设置</h1><p>请返回 Agent 重新获取链接。</p>");
@@ -45,7 +58,7 @@ async function startSetupPage() {
       const selected = params.has("new") ? undefined : (params.get("profile") ?? state.activeId);
       const notice = params.get("notice");
       dashboard(response, path, state, {
-        selected, confirmRemove: params.has("remove"),
+        selected, confirmRemove: params.has("remove"), models: modelCache.get(selected),
         notice: Object.hasOwn(notices, notice) ? notices[notice] : undefined,
       });
       return;
@@ -73,20 +86,26 @@ async function startSetupPage() {
       if (action === "models" && id) {
         const state = await readProfiles();
         const config = await loadConfig(id);
-        const models = await listModels(config, { modality: "all" }, AbortSignal.timeout(15000));
+        const models = await verifyModels(config);
+        modelCache.set(id, models);
         dashboard(response, path, state, { selected: id, models });
         return;
       }
       let selected;
       let notice;
       if (action === "save") {
-        selected = await saveProfile({ id, ...draft, apiKey: form.get("apiKey")?.trim() || undefined });
-        notice = "saved";
+        let models;
+        selected = await saveProfile({
+          id, ...draft, name: draft.name || undefined, apiKey: form.get("apiKey")?.trim() || undefined,
+        }, async (config) => { models = await verifyModels(config); });
+        modelCache.set(selected, models);
+        notice = "verified";
       } else if (action === "activate" && id) {
         selected = await activateProfile(id);
         notice = "active";
       } else if (action === "remove" && id) {
         selected = await removeProfile(id);
+        modelCache.delete(id);
         notice = "removed";
       } else {
         response.writeHead(400).end();

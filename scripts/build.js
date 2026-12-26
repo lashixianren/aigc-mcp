@@ -57,6 +57,7 @@ const marketplaceFiles = [
   ".agents/plugins/marketplace.json",
   ".claude-plugin/marketplace.json",
   ...pluginManifests,
+  `${plugin}/skills/setup/SKILL.md`,
   `${plugin}/codex.mcp.json`,
   `${plugin}/.mcp.json`,
   bundleName,

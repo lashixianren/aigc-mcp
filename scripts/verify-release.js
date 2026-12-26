@@ -30,6 +30,7 @@ const requiredMarketplace = [
   "plugins/aigc-media/.claude-plugin/plugin.json",
   "plugins/aigc-media/codex.mcp.json",
   "plugins/aigc-media/.mcp.json",
+  "plugins/aigc-media/skills/setup/SKILL.md",
   server,
 ];
 for (const path of requiredMarketplace) {

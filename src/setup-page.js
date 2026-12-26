@@ -109,7 +109,7 @@ ${notice ? `<p class="notice" role="status">${escape(notice)}</p>` : ""}
       <form class="credentials" action="${path}" method="post">
         <input type="hidden" name="id" value="${escape(id)}">
         <label for="name">连接名称</label>
-        <input id="name" name="name" value="${escape(draft?.name ?? profile?.name)}" placeholder="例如，工作中转站" maxlength="80" required>
+        <input id="name" name="name" value="${escape(draft?.name ?? profile?.name)}" placeholder="${state.profiles.length ? "例如，工作中转站" : "默认连接"}" maxlength="80" ${!profile && state.profiles.length ? "required" : ""}>
         <label for="base-url">API Base URL</label>
         <input id="base-url" name="baseUrl" type="url" value="${escape(values.baseUrl)}"
           placeholder="https://relay.example/v1" maxlength="2048" required>
@@ -118,7 +118,7 @@ ${notice ? `<p class="notice" role="status">${escape(notice)}</p>` : ""}
           maxlength="4096" ${profile?.settings.apiKey ? "" : "required"} aria-describedby="key-help">
         <small id="key-help">${profile?.settings.apiKey ? "已保存。地址未变时，留空可以保留现有 Key。" : "Key 仅保存在本机。"}</small>
         <div class="actions">
-          <button class="button primary" name="action" value="save">保存连接</button>
+          <button class="button primary" name="action" value="save">保存并验证</button>
           ${profile ? `<a class="button danger" href="${profileUrl}&amp;remove=1">删除连接</a>` : ""}
         </div>
       </form>

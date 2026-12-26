@@ -142,22 +142,34 @@ async function updateProfiles(update) {
   }
 }
 
-export function saveProfile({ id, name, baseUrl, apiKey }) {
+function prepareProfile(state, { id, name, baseUrl, apiKey }) {
+  // The settings form sends an empty ID for a new connection. The CLI omits the ID to edit the default.
+  const target = id ?? state.activeId;
+  const profile = target ? findProfile(state, target) : undefined;
+  const label = name ?? profile?.name ?? "默认连接";
+  if (!label || label.length > 80) throw new Error("请输入 1 至 80 个字符的连接名称。");
+  if (state.profiles.some((entry) => entry.id !== profile?.id && entry.name === label)) {
+    throw new Error("已有同名连接，请换一个名称。");
+  }
+  if (apiKey === undefined && !profile?.settings.apiKey) throw new Error("请输入 API Key。");
+  const values = { ...(profile?.settings ?? state.pendingSettings), baseUrl, apiKey: apiKey ?? profile.settings.apiKey };
+  const validated = validateConfig(values);
+  // A key can be reused on edits only when the destination stays the same.
+  if (apiKey === undefined && validated.baseUrl !== validateConfig(profile.settings).baseUrl) {
+    throw new Error("更换 API Base URL 时，请输入该地址对应的 API Key。");
+  }
+  return { profile, label, values, validated };
+}
+
+export async function saveProfile(input, verify) {
+  // Verify outside the disk lock, then ensure the connection didn't change while the request ran.
+  const checked = verify ? prepareProfile(await readProfiles(), input) : undefined;
+  if (checked) await verify(checked.validated);
   return updateProfiles((state) => {
-    // The settings form sends an empty ID for a new connection. The CLI omits the ID to edit the default.
-    const target = id ?? state.activeId;
-    const profile = target ? findProfile(state, target) : undefined;
-    const label = name ?? profile?.name ?? "默认连接";
-    if (!label || label.length > 80) throw new Error("请输入 1 至 80 个字符的连接名称。");
-    if (state.profiles.some((entry) => entry.id !== profile?.id && entry.name === label)) {
-      throw new Error("已有同名连接，请换一个名称。");
-    }
-    if (apiKey === undefined && !profile?.settings.apiKey) throw new Error("请输入 API Key。");
-    const values = { ...(profile?.settings ?? state.pendingSettings), baseUrl, apiKey: apiKey ?? profile.settings.apiKey };
-    const validated = validateConfig(values);
-    // A key can be reused on edits only when the destination stays the same.
-    if (apiKey === undefined && validated.baseUrl !== validateConfig(profile.settings).baseUrl) {
-      throw new Error("更换 API Base URL 时，请输入该地址对应的 API Key。");
+    const { profile, label, values } = prepareProfile(state, input);
+    if (checked && (checked.profile?.id !== profile?.id ||
+        JSON.stringify(checked.values) !== JSON.stringify(values))) {
+      throw new Error("验证期间连接配置发生了变化，请重新打开页面后再保存。");
     }
     if (profile) {
       Object.assign(profile, { name: label, settings: values });

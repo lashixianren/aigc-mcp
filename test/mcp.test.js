@@ -121,7 +121,15 @@ test("bundled MCP server lists models, generates images, and completes a video j
   assert.match(await changed.text(), /更换 API Base URL/);
   const saved = await submitSetup(setupUrl, fields);
   assert.equal(saved.status, 200);
-  assert.match(await saved.text(), /连接已保存/);
+  const verifiedPage = await saved.text();
+  assert.match(verifiedPage, /连接已保存并通过验证/);
+  assert.match(verifiedPage, /共 3 个模型/);
+  const failedCheck = await submitSetup(setupUrl, { ...fields, apiKey: "incorrect-key" });
+  assert.equal(failedCheck.status, 400);
+  assert.match(await failedCheck.text(), /请检查 API Key 和模型权限/);
+  const wrongPath = await submitSetup(setupUrl, { ...fields, baseUrl: `${settings.baseUrl}wrong`, apiKey: settings.apiKey });
+  assert.equal(wrongPath.status, 400);
+  assert.match(await wrongPath.text(), /请检查 API Base URL/);
   const original = JSON.parse(await readFile(configPath, "utf8"));
   assert.equal(original.apiKey, settings.apiKey);
   assert.deepEqual(original.modelCapabilities, settings.modelCapabilities);
@@ -136,6 +144,7 @@ test("bundled MCP server lists models, generates images, and completes a video j
   const pageWithTwo = await second.text();
   assert.match(pageWithTwo, /工作/);
   assert.match(pageWithTwo, /备用/);
+  assert.match(pageWithTwo, /alternate-model/);
   assert.ok(!pageWithTwo.includes(secondFields.apiKey));
   const secondId = new URL(second.url).searchParams.get("profile");
   assert.ok(secondId);
@@ -196,5 +205,14 @@ test("bundled MCP server lists models, generates images, and completes a video j
   const error = await client.callTool({ name: "get_video_status", arguments: { id: "denied" } });
   assert.equal(error.isError, true);
   assert.match(error.content[0].text, /429.*\[REDACTED\]/);
+
+  // A fresh setup only needs the gateway URL and key.
+  await rm(configPath);
+  const first = await submitSetup(setupUrl, {
+    action: "save", baseUrl: settings.baseUrl, apiKey: settings.apiKey,
+  });
+  assert.equal(first.status, 200);
+  assert.match(await first.text(), /共 3 个模型/);
+  assert.equal(JSON.parse(await readFile(configPath, "utf8")).activeProfileName, "默认连接");
   assert.ok(!error.content[0].text.includes("fixture-key"));
 });

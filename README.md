@@ -8,61 +8,22 @@ AIGC Media is a local MCP server that brings image and video generation to Codex
 - Discover the models available to each connection and choose a default.
 - Use the same local configuration from multiple desktop clients.
 
-## Install
+## Quick start
 
-Use a release artifact or [build from source](#build-from-source). The marketplace ZIP includes the server bundle, so you can install it without running `npm install`. Install Node.js 22 or later for the marketplace and direct MCP installs. Claude Desktop uses its extension runtime.
-
-| Client | Install from a release |
+| Client | Install |
 | --- | --- |
-| **Codex** | Extract `aigc-media-marketplace.zip` to a folder. In **Plugins**, add that folder as a local marketplace and install **aigc-media**. |
-| **Claude Desktop** | Open `aigc-media.mcpb` and approve the extension installation. |
-| **Claude Code** | Extract the marketplace ZIP, then add the extracted folder and install **aigc-media** using the commands below. |
-| **Google Antigravity** | Extract the marketplace ZIP and add the included server to your MCP settings using the example below. |
+| **Codex** | Open **Plugins → Add marketplace** and enter `lashixianren/aigc-mcp@marketplace`. Install **AIGC Media**, then choose **Set up** if shown. |
+| **Claude Code** | In Claude Code, run `/plugin install aigc-media --marketplace lashixianren/aigc-mcp#marketplace`. |
+| **Claude Desktop** | Open [aigc-media.mcpb](https://github.com/lashixianren/aigc-mcp/releases/latest/download/aigc-media.mcpb) and approve the install. You can enter the base URL and key in the extension settings, or leave both blank to use the shared settings below. |
+| **Google Antigravity** | Download [the marketplace ZIP](https://github.com/lashixianren/aigc-mcp/releases/latest/download/aigc-media-marketplace.zip), extract it, then [add the bundled MCP server](#google-antigravity). |
 
-The marketplace folder must contain `.agents`, `.claude-plugin`, and `plugins`. Open a new agent session after installing or updating the plugin. Download artifacts and SHA-256 checksums from [GitHub Releases](../../releases).
+The marketplace already contains the server. Codex, Claude Code, and direct MCP installs need Node.js 22 or later available to the client. Claude Desktop uses its extension runtime. If you installed from a local marketplace with the same name, remove that marketplace entry before adding the remote one.
 
-### Codex and Claude Code CLI
+### Connect a gateway
 
-Run the commands for your client from the extracted marketplace folder or your built source checkout.
-
-```bash
-# Codex
-codex plugin marketplace add "$PWD"
-codex plugin add aigc-media@aigc-mcp
-
-# Claude Code
-claude plugin marketplace add "$PWD"
-claude plugin install aigc-media@aigc-mcp
-```
-
-If the desktop client cannot locate Node.js, use the absolute Node executable path and register the server directly. Choose either the marketplace plugin or the direct MCP entry.
-
-```bash
-codex mcp add aigc-media -- "/absolute/path/to/node" "/absolute/path/to/plugins/aigc-media/server.cjs"
-```
-
-### Google Antigravity
-
-Open **MCP Store → Manage MCP Servers → View raw config**. Merge this entry into the existing `mcpServers` object and refresh the server. Replace both paths with the absolute paths on your machine.
-
-```json
-{
-  "mcpServers": {
-    "aigc-media": {
-      "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/plugins/aigc-media/server.cjs"]
-    }
-  }
-}
-```
-
-When working from source, `npm --silent run client-config` prints this entry with paths filled in.
-
-## Connect a gateway
-
-1. In a new agent session, ask **“Open AIGC Media settings.”**
-2. Open the local link and select **Add connection (添加连接)**. Enter a name, an **API Base URL**, and an **API Key**, then select **Save connection (保存连接)**.
-3. Select that connection and click **View models (查看模型)** to verify access.
+1. In a new agent session, ask **“Open AIGC Media settings”** if the setup flow hasn't already opened it.
+2. Open the local link, enter the **API Base URL** and **API Key**, then click **Save and verify (保存并验证)**. The page checks the connection and displays its available models. The first connection can use the default name.
+3. Return to the agent and ask it to generate an image or list available models.
 
 If the gateway lists models at `https://relay.example/v1/models`, enter `https://relay.example/v1` as the base URL. The settings link expires after 30 minutes. Keep the agent session open while using it.
 
@@ -118,6 +79,40 @@ The image adapter handles OpenAI-style URLs and Base64 data. The video adapter h
 
 `routes.models` and `routes.images` can also be overridden. Use `videoContent: null` if the gateway returns a download URL directly. The generation tools accept provider-specific fields through `options`. Providers with different authentication or response formats may need a change in the [gateway adapter](src/relay.js).
 
+## Other installation methods
+
+### Google Antigravity
+
+In **MCP Store → Manage MCP Servers → View raw config**, merge the entry below into your existing `mcpServers` object and refresh the server. Replace both paths with the absolute paths on your machine. The script path points inside the extracted marketplace ZIP.
+
+```json
+{
+  "mcpServers": {
+    "aigc-media": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/plugins/aigc-media/server.cjs"]
+    }
+  }
+}
+```
+
+### Codex and Claude Code CLI
+
+```bash
+codex plugin marketplace add lashixianren/aigc-mcp@marketplace
+codex plugin add aigc-media@aigc-mcp
+
+claude plugin install aigc-media --marketplace 'lashixianren/aigc-mcp#marketplace'
+```
+
+For an offline or local install, extract the [marketplace ZIP](https://github.com/lashixianren/aigc-mcp/releases/latest/download/aigc-media-marketplace.zip) and add the extracted folder as the marketplace source. It must contain `.agents`, `.claude-plugin`, and `plugins`.
+
+If Codex cannot locate `node` in its desktop environment, register the MCP server directly with its absolute Node path. Use one installation method per client.
+
+```bash
+codex mcp add aigc-media -- "/absolute/path/to/node" "/absolute/path/to/plugins/aigc-media/server.cjs"
+```
+
 ## Build from source
 
 Install Node.js 22 or later, then run the following in the project directory.
@@ -127,7 +122,7 @@ npm ci
 npm run verify
 ```
 
-This runs the integration tests, builds the standalone server and both installers, and checks their contents. The artifacts are written to `dist/`. To build without running tests, use `npm run build`.
+This runs the integration tests, builds the standalone server and both installers, and checks their contents. The artifacts are written to `dist/`. To build without running tests, use `npm run build`. `npm --silent run client-config` prints the direct MCP settings with paths filled in.
 
 To configure the default connection from a terminal, run `npm run configure -- https://your-relay.example/v1`. The command prompts for the key without echoing it.
 

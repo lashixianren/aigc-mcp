@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
 
 jobs:
   publish:
@@ -39,3 +39,5 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes "${assets[@]}"
           fi
+      - name: Publish remote plugin marketplace
+        run: node scripts/publish-marketplace.js "$GITHUB_REF_NAME"

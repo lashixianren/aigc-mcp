@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
+
+- Added direct marketplace installation for Codex and Claude Code through a release-managed Git branch.
+- Added a setup skill that reuses working gateway credentials or opens the local connection form.
+- Verify gateway credentials and show available models in the same step that saves a connection.
 
 - Added English and Simplified Chinese documentation, contributor guidance, and an MIT license.
 - Added verified release archives for Codex, Claude Code, Antigravity, and Claude Desktop. Releases include SHA-256 checksums and bundled dependency notices.

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "aigc-media",
   "display_name": "AIGC Media",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "description": "List relay models and generate images or videos.",
   "author": { "name": "AIGC Media" },
