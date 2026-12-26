@@ -1,10 +1,14 @@
 {
   "name": "aigc-media",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "license": "MIT",
   "description": "Discover relay models and generate images or videos through MCP.",
   "skills": "./skills/",
-  "onboardingSkill": "./skills/setup/SKILL.md",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/setup/SKILL.md"
+    }
+  },
   "mcpServers": "./codex.mcp.json",
   "interface": {
     "displayName": "AIGC Media",

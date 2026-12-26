@@ -38333,7 +38333,7 @@ var StdioServerTransport = class {
 // package.json
 var package_default = {
   name: "aigc-mcp",
-  version: "0.4.0",
+  version: "0.4.1",
   private: true,
   type: "module",
   engines: {
