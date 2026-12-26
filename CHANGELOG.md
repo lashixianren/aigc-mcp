@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Fixed Codex marketplace metadata so the installed setup skill appears as the plugin onboarding action.
+
 ## 0.4.0
 
 - Added direct marketplace installation for Codex and Claude Code through a release-managed Git branch.

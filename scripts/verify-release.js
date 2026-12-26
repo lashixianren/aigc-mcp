@@ -36,6 +36,9 @@ const requiredMarketplace = [
 for (const path of requiredMarketplace) {
   assert.deepEqual(Buffer.from(marketplace[path]), await read(path), `Missing or stale release entry: ${path}`);
 }
+const codexPlugin = JSON.parse(Buffer.from(marketplace["plugins/aigc-media/.codex-plugin/plugin.json"]));
+const onboardingPath = codexPlugin.extensions["com.openai"].onboardingSkill.slice(2);
+assert.ok(marketplace[`plugins/aigc-media/${onboardingPath}`]?.length, "Missing the configured Codex onboarding skill");
 assert.deepEqual(Buffer.from(desktop["manifest.json"]), await read("scripts/desktop-manifest.json"));
 assert.deepEqual(Buffer.from(desktop["server.cjs"]), Buffer.from(marketplace[server]));
 console.log("Verified both release archives and SHA-256 checksums.");
