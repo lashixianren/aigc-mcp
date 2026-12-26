@@ -1,0 +1,27 @@
+{
+  "name": "aigc-mcp",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "configure": "node src/cli.js configure",
+    "client-config": "node src/cli.js client-config",
+    "test": "node --test",
+    "verify": "npm test && npm run build && node scripts/verify-release.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "proper-lockfile": "^4.1.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4"
+  },
+  "description": "Local MCP tools for generating images and videos through an OpenAI-compatible gateway",
+  "license": "MIT"
+}

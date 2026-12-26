@@ -1,0 +1,27 @@
+name: Bug report
+description: Report an installation, setup, or tool error.
+title: '[Bug] '
+body:
+  - type: markdown
+    attributes:
+      value: Remove API keys, private gateway URLs, and signed media URLs before posting. Report security issues privately as described in SECURITY.md.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: AIGC Media version, host version, OS, and Node.js version
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+      description: Include redacted logs or response samples when helpful.
+    validations:
+      required: true

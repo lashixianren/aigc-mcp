@@ -1,0 +1,9 @@
+node_modules/
+dist/
+plugins/aigc-media/server.cjs
+.env
+.env.*
+.DS_Store
+coverage/
+*.log
+aigc-media-marketplace/
