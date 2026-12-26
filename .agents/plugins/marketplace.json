@@ -1,0 +1,11 @@
+{
+  "name": "aigc-mcp",
+  "plugins": [
+    {
+      "name": "aigc-media",
+      "source": { "source": "local", "path": "./plugins/aigc-media" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
+      "category": "Productivity"
+    }
+  ]
+}

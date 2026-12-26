@@ -1,0 +1,16 @@
+{
+  "name": "aigc-media",
+  "version": "0.4.0",
+  "license": "MIT",
+  "description": "Discover relay models and generate images or videos through MCP.",
+  "skills": "./skills/",
+  "onboardingSkill": "./skills/setup/SKILL.md",
+  "mcpServers": "./codex.mcp.json",
+  "interface": {
+    "displayName": "AIGC Media",
+    "shortDescription": "Generate images and videos through your API gateway",
+    "longDescription": "Browse media models, generate images, and submit or track video jobs using your configured gateway.",
+    "developerName": "AIGC Media",
+    "category": "Productivity"
+  }
+}

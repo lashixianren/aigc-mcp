@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "aigc-media": {
+      "command": "node",
+      "args": ["server.cjs"],
+      "cwd": "."
+    }
+  }
+}

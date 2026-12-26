@@ -1,0 +1,12 @@
+{
+  "name": "aigc-mcp",
+  "description": "Media generation tools for OpenAI-compatible API gateways.",
+  "owner": { "name": "AIGC Media" },
+  "plugins": [
+    {
+      "name": "aigc-media",
+      "source": "./plugins/aigc-media",
+      "description": "Discover relay models and generate images or videos through MCP."
+    }
+  ]
+}
